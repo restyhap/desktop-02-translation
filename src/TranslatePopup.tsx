@@ -24,6 +24,10 @@ import { DEFAULT_SETTINGS } from "@/types/settings";
 import { useAppLocale } from "@/lib/i18n";
 import { ToastProvider, useToast } from "@/components/ui/Toast";
 import { TTSButton } from "@/components/TTSButton";
+import { PronButtons } from "@/components/DictBody";
+import { soundTag } from "@/lib/dictSounds";
+import { speakSystemText } from "@/lib/systemSpeech";
+import { useDictWordInfo } from "@/hooks/useDictWordInfo";
 import { TranslateChipsRow } from "@/components/TranslateChipsRow";
 import { CopyIcon, StarIcon, XIcon } from "@/components/icons";
 import type { EngineChip } from "@/components/TranslationInput";
@@ -63,6 +67,7 @@ function TranslatePopup() {
     targetLang: "zh" as Language,
     opacity: DEFAULT_SETTINGS.appearance.opacity,
     hideDelay: DEFAULT_SETTINGS.appearance.hideDelay,
+    dictOrder: [] as number[],
   });
   const lastTextRef = useRef<string>("");
   /** 最新设置快照：弹窗是常驻窗口（启动时只读过一次设置），靠 ref 让回调始终拿到新值 */
@@ -169,6 +174,7 @@ function TranslatePopup() {
           targetLang: s.translation?.defaultTargetLang ?? prev.targetLang,
           opacity: s.appearance?.opacity ?? prev.opacity,
           hideDelay: s.appearance?.hideDelay ?? prev.hideDelay,
+          dictOrder: s.dictOrder ?? prev.dictOrder,
         }));
       })
       .catch((err: unknown) => {
@@ -196,6 +202,7 @@ function TranslatePopup() {
         targetLang: patch.translation?.defaultTargetLang ?? prev.targetLang,
         opacity: patch.appearance?.opacity ?? prev.opacity,
         hideDelay: patch.appearance?.hideDelay ?? prev.hideDelay,
+        dictOrder: prev.dictOrder,
       }));
     })
       .then((fn) => {
@@ -327,6 +334,7 @@ function TranslatePopup() {
         countdown={countdown}
         paused={paused}
         targetLang={settings.targetLang}
+        dictOrder={settings.dictOrder}
         onEngineChange={(service) => {
           setCurrentEngine(service);
           if (lastTextRef.current) performTranslation(lastTextRef.current, service);
@@ -363,6 +371,8 @@ interface PopupCardProps {
   /** 鼠标停在弹窗上、倒计时已暂停 */
   paused: boolean;
   targetLang: Language;
+  /** 词典顺序（与主窗口词典页一致：决定单词查哪本词典） */
+  dictOrder: number[];
   /** 可见性门：false 时仅卸载卡片 UI（外壳监听仍在，Cmd+C+C 可随时唤回） */
   open: boolean;
   onEngineChange: (service: string) => void;
@@ -377,7 +387,7 @@ interface PopupCardProps {
 
 function PopupCard({
   result, visibleText, loading, error, engines, engine,
-  opacity, hideDelay, countdown, paused, targetLang, open, onEngineChange, onClose,
+  opacity, hideDelay, countdown, paused, targetLang, dictOrder, open, onEngineChange, onClose,
   onHoverStart, onHoverEnd, onStartDrag, onStartResize,
 }: PopupCardProps) {
   const { t } = useAppLocale();
@@ -386,6 +396,23 @@ function PopupCard({
   const [favorite, setFavorite] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  // 单个英文单词：词典音标 + 英/美发音按钮（整句 / 无词典时 info 为 null，按原样只显示翻译）
+  const { info: wordInfo, speakFile } = useDictWordInfo(visibleText, dictOrder);
+
+  // 词典音频优先；资源包缺失 / 容器不可播 / 播放失败时回退系统语音（英音 en-GB，美音 en-US）
+  const speakWordVariant = useCallback(
+    async (file: string) => {
+      const played = await speakFile(file);
+      if (played) return;
+      const tag = soundTag(file);
+      const lang = tag === "英音" ? "en-GB" : "en-US";
+      const word = (visibleText || result?.sourceText || "").trim();
+      if (!speakSystemText(word, lang)) {
+        showToast(t("tts.unsupported"), "error");
+      }
+    },
+    [speakFile, visibleText, result?.sourceText, showToast, t],
+  );
 
   useEffect(() => {
     if (!copied) return;
@@ -481,6 +508,34 @@ function PopupCard({
           ) : result ? (
             <>
               <p className="text-xs leading-5 text-ink-3">{visibleText || result.sourceText}</p>
+              {wordInfo && (wordInfo.phonetic || wordInfo.variants.length > 0) && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                  {wordInfo.phonetic && (wordInfo.phonetic.plain || wordInfo.phonetic.brE || wordInfo.phonetic.amE) && (
+                    <span className="flex min-w-0 shrink flex-wrap items-baseline gap-x-2 font-mono text-xs text-ink-3">
+                      {wordInfo.phonetic.plain && <span>{wordInfo.phonetic.plain}</span>}
+                      {wordInfo.phonetic.brE && (
+                        <span>
+                          <span className="mr-1 font-sans text-[10px] font-semibold uppercase tracking-wide">
+                            {t("dict.tagBrE")}
+                          </span>
+                          {wordInfo.phonetic.brE}
+                        </span>
+                      )}
+                      {wordInfo.phonetic.amE && (
+                        <span>
+                          <span className="mr-1 font-sans text-[10px] font-semibold uppercase tracking-wide">
+                            {t("dict.tagAmE")}
+                          </span>
+                          {wordInfo.phonetic.amE}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                  {wordInfo.variants.length > 0 && (
+                    <PronButtons variants={wordInfo.variants} onSpeakFile={speakWordVariant} />
+                  )}
+                </div>
+              )}
               <p className="mt-2.5 font-display text-[18px] leading-7 text-accent">
                 {result.translatedText}
               </p>

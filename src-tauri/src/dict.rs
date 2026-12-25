@@ -19,6 +19,7 @@ pub struct DictListResult {
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct DictEntry {
+    pub id: i64,
     pub word: String,
     pub word_raw: String,
     pub definition: String,
@@ -120,7 +121,7 @@ impl Dictionary {
 
         let mut stmt = conn
             .prepare(
-                "SELECT word, word_raw, definition, audio_ref FROM entries_data \
+                "SELECT id, word, word_raw, definition, audio_ref FROM entries_data \
                  WHERE word LIKE ?1 OR word_raw LIKE ?1 OR definition LIKE ?1 \
                  ORDER BY word LIMIT 50",
             )
@@ -129,12 +130,13 @@ impl Dictionary {
 
         let mut entries = Vec::new();
         while let Ok(sqlite::State::Row) = stmt.next() {
-            let word: String = stmt.read(0).unwrap_or_default();
-            let word_raw: String = stmt.read(1).unwrap_or_default();
-            let definition: String = stmt.read(2).unwrap_or_default();
-            let audio_ref: Option<String> = stmt.read(3).ok();
+            let id: i64 = stmt.read(0).unwrap_or(0);
+            let word: String = stmt.read(1).unwrap_or_default();
+            let word_raw: String = stmt.read(2).unwrap_or_default();
+            let definition: String = stmt.read(3).unwrap_or_default();
+            let audio_ref: Option<String> = stmt.read(4).ok();
             entries.push(DictEntry {
-                word, word_raw, definition, audio_ref,
+                id, word, word_raw, definition, audio_ref,
             });
         }
 
@@ -180,9 +182,10 @@ impl Dictionary {
     pub fn lookup(app: &tauri::AppHandle, word: String, dictionary_id: Option<i64>) -> Result<DictLookupResult, String> {
         let conn = Self::ensure_connection(app)?;
 
+        // 同名词条优先词形完全一致的小写主词条（time 优先于 Time / cat 优先于 CAT）
         let sql = match dictionary_id {
-            Some(_) => "SELECT word, word_raw, definition, audio_ref FROM entries_data WHERE word = ?1 AND dictionary_id = ?2",
-            None => "SELECT word, word_raw, definition, audio_ref FROM entries_data WHERE word = ?1 OR word_raw = ?1",
+            Some(_) => "SELECT id, word, word_raw, definition, audio_ref FROM entries_data WHERE word = ?1 AND dictionary_id = ?2 ORDER BY CASE WHEN word_raw = ?1 THEN 0 ELSE 1 END, id LIMIT 1",
+            None => "SELECT id, word, word_raw, definition, audio_ref FROM entries_data WHERE word = ?1 OR word_raw = ?1 ORDER BY CASE WHEN word_raw = ?1 THEN 0 ELSE 1 END, id LIMIT 1",
         };
 
         let mut stmt = conn
@@ -195,14 +198,15 @@ impl Dictionary {
 
         match stmt.next() {
             Ok(sqlite::State::Row) => {
-                let word: String = stmt.read(0).unwrap_or_default();
-                let word_raw: String = stmt.read(1).unwrap_or_default();
-                let definition: String = stmt.read(2).unwrap_or_default();
-                let audio_ref: Option<String> = stmt.read(3).ok();
+                let id: i64 = stmt.read(0).unwrap_or(0);
+                let word: String = stmt.read(1).unwrap_or_default();
+                let word_raw: String = stmt.read(2).unwrap_or_default();
+                let definition: String = stmt.read(3).unwrap_or_default();
+                let audio_ref: Option<String> = stmt.read(4).ok();
                 Ok(DictLookupResult {
                     found: true,
                     entry: Some(DictEntry {
-                        word, word_raw, definition, audio_ref,
+                        id, word, word_raw, definition, audio_ref,
                     }),
                 })
             }
@@ -233,6 +237,23 @@ impl Dictionary {
             resources.push(DictResource { kind, filename, zip_file });
         }
 
+        Ok(resources)
+    }
+
+    /// 精确按词条 id 取资源（避免同名词条串音，如 time 与 Time、cat 与 CAT）
+    pub fn get_resources_by_entry(app: &tauri::AppHandle, entry_id: i64) -> Result<Vec<DictResource>, String> {
+        let conn = Self::ensure_connection(app)?;
+        let mut stmt = conn
+            .prepare("SELECT kind, filename, zip_file FROM resources WHERE entry_id = ?1 ORDER BY id")
+            .map_err(|e| format!("词条资源准备失败: {}", e))?;
+        stmt.bind((1, entry_id)).map_err(|e| format!("词条资源绑定失败: {}", e))?;
+        let mut resources = Vec::new();
+        while let Ok(sqlite::State::Row) = stmt.next() {
+            let kind: String = stmt.read(0).unwrap_or_default();
+            let filename: String = stmt.read(1).unwrap_or_default();
+            let zip_file: String = stmt.read(2).unwrap_or_default();
+            resources.push(DictResource { kind, filename, zip_file });
+        }
         Ok(resources)
     }
 

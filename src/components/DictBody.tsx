@@ -103,7 +103,7 @@ function SoundBtns({ sounds, onSpeakFile }: { sounds?: string[]; onSpeakFile?: (
 }
 
 /** 音标区发音变体：file + 英/美标注（标注规则见 dictSounds.soundTag） */
-interface PronVariant {
+export interface PronVariant {
   file: string;
   tag: PronTag;
 }
@@ -112,7 +112,7 @@ interface PronVariant {
  * 音标区一排发音按钮（数据驱动：soundTag 输出 (标签, 文件名) 序对 —— 规格#2：
  * 1 音=1 钮无标签；≥2 音=分组带标签胶囊；title=t(tag)·file，i18n 9 语）。
  */
-function PronButtons({
+export function PronButtons({
   variants,
   onSpeakFile,
 }: {

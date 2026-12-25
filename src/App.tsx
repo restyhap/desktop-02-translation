@@ -39,7 +39,7 @@ import { useTranslationState } from "@/hooks/useTranslationState";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/components/ui/Toast";
 import { useAppLocale } from "@/lib/i18n";
-
+import { isLookupWord } from "@/lib/dictWordInfo";
 import type { DictEntry } from "@/components/DictEntryView";
 import type { AppSettings } from "@/types/settings";
 import type { Language, TranslationResult } from "@/types/translation";
@@ -323,8 +323,7 @@ function App() {
   const handleDictLookup = async (input: string) => {
     const tt = input.trim();
     if (!tt) return;
-    const isWord = tt.length <= 32 && /^[a-zA-Z']+$/.test(tt);
-    if (!isWord) {
+    if (!isLookupWord(tt)) {
       await translateAndApply(tt, sourceLang, "zh", currentEngine || "google", { silent: true });
       return;
     }

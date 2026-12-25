@@ -1,6 +1,6 @@
 [package]
 name = "desktop-translation"
-version = "0.1.7"
+version = "0.1.8"
 description = "Desktop Translation App"
 authors = ["you"]
 edition = "2021"

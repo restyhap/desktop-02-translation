@@ -50,6 +50,11 @@ export async function dictLoadResources(word: string): Promise<DictResource[]> {
   return invoke("dict_load_resource_cmd", { word });
 }
 
+/** 按词条 id 精确取资源，避免同名词条（time/Time、cat/CAT）串音 */
+export async function dictLoadEntryResources(entryId: number): Promise<DictResource[]> {
+  return invoke("dict_load_entry_resources_cmd", { entryId });
+}
+
 export async function dictGetResource(zipFile: string, filename: string): Promise<DictResourceData> {
   return invoke("dict_get_resource_cmd", { zipFile, filename });
 }

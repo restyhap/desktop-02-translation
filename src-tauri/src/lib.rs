@@ -232,6 +232,7 @@ pub fn run() {
             commands::dictionary::dict_suggest_cmd,
             commands::dictionary::dict_lookup_cmd,
             commands::dictionary::dict_load_resource_cmd,
+            commands::dictionary::dict_load_entry_resources_cmd,
             commands::dictionary::dict_get_resource_cmd,
             commands::dictionary::dict_has_db_cmd,
             commands::dictionary::dict_word_count_cmd,

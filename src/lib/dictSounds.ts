@@ -148,6 +148,22 @@ function dedupeKeepOrder(files: string[]): string[] {
 }
 
 /**
+ * 词头发音文件列表（唯一规则，主词典视图与划词弹窗共用）：
+ * - LPron3：资源行序首 2 个为词头英/美对；
+ * - 其余词典：非例句前缀的 audio 资源。
+ */
+export function headSoundFiles(
+  resources: ReadonlyArray<Pick<SoundResource, "kind" | "filename">>,
+  dictionaryName?: string | null,
+): string[] {
+  const audioFiles = dedupeKeepOrder(
+    resources.filter((r) => r.kind === "audio").map((r) => r.filename),
+  );
+  if (dictionaryName && isLpron3(dictionaryName)) return audioFiles.slice(0, 2);
+  return audioFiles.filter((f) => !isExampleSound(f));
+}
+
+/**
  * LPron3（Longman Pronunciation）判别：仅按词典名前缀，结构律按实测资源行序推理，
  * 不做词条级硬编码。
  */

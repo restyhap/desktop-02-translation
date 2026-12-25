@@ -1,12 +1,12 @@
 {
   "name": "desktop-translation",
   "private": true,
-  "version": "0.1.7",
+  "version": "0.1.8",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:dictbuild": "cd src-tauri && cargo build --release --bin dictbuild && node -e \"const fs=require('fs'),p=require('path');const exe=process.platform==='win32'?'.exe':'';fs.mkdirSync('binaries',{recursive:true});fs.copyFileSync(p.join('target','release','dictbuild'+exe),p.join('binaries','dictbuild'+exe));\"",
+    "build:dictbuild": "cd src-tauri && cargo build --release --bin dictbuild && node -e \"const fs=require('fs'),p=require('path');const exe=process.platform==='win32'?'.exe':'';const target=process.env.CARGO_TARGET_DIR||'target';fs.mkdirSync('binaries',{recursive:true});fs.copyFileSync(p.join(target,'release','dictbuild'+exe),p.join('binaries','dictbuild'+exe));\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:rust": "cd src-tauri && cargo test",

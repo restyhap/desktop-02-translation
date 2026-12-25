@@ -43,6 +43,14 @@ pub fn dict_load_resource_cmd(
 }
 
 #[tauri::command]
+pub fn dict_load_entry_resources_cmd(
+    app: tauri::AppHandle,
+    entry_id: i64,
+) -> Result<Vec<crate::dict::DictResource>, String> {
+    crate::dict::Dictionary::get_resources_by_entry(&app, entry_id)
+}
+
+#[tauri::command]
 pub fn dict_get_resource_cmd(
     zip_file: String,
     filename: String,
