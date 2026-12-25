@@ -1,23 +1,23 @@
 {
-  "version": "0.1.7",
-  "notes": "v0.1.7：划词弹窗计时/层级/收起/空选区六处修复",
-  "pub_date": "2026-10-19T03:00:36Z",
+  "version": "0.1.8",
+  "notes": "v0.1.8：划词弹窗单词音标与英/美发音修复",
+  "pub_date": "2026-12-25T06:25:47Z",
   "platforms": {
     "darwin-aarch64": {
-      "signature": "jKeGYDjpbwb7Ql0WEemCqgoeRKAB+bA/3tRR/1k3+yoIA7bZ338aKBben0Gve7wXQBBuAT6ozLz0zBy7ky04CQ==",
-      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.7/DesktopTranslation_0.1.7_aarch64.app.tar.gz"
+      "signature": "hH9kXQSgYk1S/H9UoFoRR7Jl/DotJePxTaDtvUglRa9n04sEou7o6DrbIU7EbNZR8545UzESYNDZkkbrpPOhBw==",
+      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.8/DesktopTranslation_0.1.8_aarch64.app.tar.gz"
     },
     "darwin-x86_64": {
-      "signature": "fwxMm9FiRbXaS6RXYaKRFDPwyRENBHZWM4LPpzjSVbfCGdN0a2hqqsPOq6YnNOvtJ5OXMQCrgaoz0H+x+W2IDQ==",
-      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.7/DesktopTranslation_0.1.7_x64.app.tar.gz"
+      "signature": "8/ionIO6/ygPKSnTyrajXON/IBc0LQvwpxtSSxCxcp2Y6zhgCYoPwc+Sna9kwvvNhVovDT/mBtiPLW2OiiPqAQ==",
+      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.8/DesktopTranslation_0.1.8_x64.app.tar.gz"
     },
     "linux-x86_64": {
-      "signature": "/Iz4gPG4BTggwYHDbQeR+MNs0XrfGcygcj+5x2mP+SqQOdrVabU5SjEWHCB2XC4IUwA4ZYuZ+Vc6TIG+tuM+Ag==",
-      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.7/DesktopTranslation_0.1.7_amd64.AppImage"
+      "signature": "fNSoIa+llOXPFjrmpPHxHDQ2imxKsdYfBsMVgU8vQZ94x/qr8ZoGav8YivCuOwmCbJWnb+rRxI+UWU3OSMurBQ==",
+      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.8/DesktopTranslation_0.1.8_amd64.AppImage"
     },
     "windows-x86_64": {
-      "signature": "Drs/pvZT2qb4VFS8xwbXl1oOwfYbiOE5uEulbsTPCiL8nGYEZZWTrdF820xwYO1qOOzMKciL1S7lgTmhPqEDBA==",
-      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.7/DesktopTranslation_0.1.7_x64-setup.exe"
+      "signature": "d8BKtKEWaUJNu3G5gUSKXq5Odlh//F6uI0hpiVWFY84cbHSvRqtglPUZkTyOqcVot2iI07KzNClgXXukqsiiAw==",
+      "url": "https://github.com/restyhap/desktop-02-translation/releases/download/v0.1.8/DesktopTranslation_0.1.8_x64-setup.exe"
     }
   }
 }
